@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Métricas HW 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #181c27;
+    --surface2: #1e2433;
+    --border: #2a3045;
+    --border2: #3a4560;
+    --accent: #4f8ef7;
+    --accent2: #7eb8f7;
+    --success: #4caf7d;
+    --warning: #f7b94f;
+    --danger: #f75f5f;
+    --text: #e8eaf0;
+    --text2: #8a93aa;
+    --text3: #5a6378;
+    --glpi: #4f8ef7;
+    --remedy: #f75f9e;
+    --guardia: #4caf7d;
+    --maximo: #f7b94f;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+
+  /* HEADER */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 32px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+
+  .logo-text {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+  }
+
+  .logo-sub {
+    font-size: 11px;
+    color: var(--text2);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.5px;
+  }
+
+  /* AUTH */
+  #auth-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 73px);
+    gap: 24px;
+    padding: 40px;
+  }
+
+  .auth-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 40px;
+    width: 100%;
+    max-width: 420px;
+    text-align: center;
+  }
+
+  .auth-card h2 {
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .auth-card p {
+    color: var(--text2);
+    font-size: 14px;
+    margin-bottom: 28px;
+  }
+
+  /* MAIN LAYOUT */
+  #app-section {
+    display: none;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px 24px;
+    gap: 24px;
+    flex-direction: column;
+  }
+
+  #app-section.visible {
+    display: flex;
+  }
+
+  .section-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 12px;
+  }
+
+  /* PASO INDICATOR */
+  .steps {
+    display: flex;
+    gap: 0;
+    margin-bottom: 8px;
+  }
+
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    position: relative;
+  }
+
+  .step:not(:last-child)::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+    margin: 0 8px;
+  }
+
+  .step-num {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    color: var(--text3);
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  .step.active .step-num {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+
+  .step.done .step-num {
+    background: var(--success);
+    border-color: var(--success);
+    color: white;
+  }
+
+  .step-label {
+    font-size: 12px;
+    color: var(--text3);
+    white-space: nowrap;
+  }
+
+  .step.active .step-label { color: var(--text); }
+  .step.done .step-label { color: var(--success); }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+  }
+
+  .card-title {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* TEXTAREA */
+  textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    padding: 14px;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s;
+    line-height: 1.6;
+  }
+
+  textarea:focus { border-color: var(--accent); }
+  textarea::placeholder { color: var(--text3); }
+
+  /* HERRAMIENTA SELECTOR */
+  .tool-selector {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  .tool-btn {
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 10px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+    color: var(--text2);
+    font-size: 12px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .tool-btn:hover { border-color: var(--border2); color: var(--text); }
+
+  .tool-btn.selected[data-tool="GLPI"] { border-color: var(--glpi); color: var(--glpi); background: #4f8ef710; }
+  .tool-btn.selected[data-tool="REMEDY"] { border-color: var(--remedy); color: var(--remedy); background: #f75f9e10; }
+  .tool-btn.selected[data-tool="GUARDIA HW"] { border-color: var(--guardia); color: var(--guardia); background: #4caf7d10; }
+  .tool-btn.selected[data-tool="MAXIMO KUTXABANK"] { border-color: var(--maximo); color: var(--maximo); background: #f7b94f10; }
+
+  .tool-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin: 0 auto 8px;
+  }
+
+  [data-tool="GLPI"] .tool-dot { background: var(--glpi); }
+  [data-tool="REMEDY"] .tool-dot { background: var(--remedy); }
+  [data-tool="GUARDIA HW"] .tool-dot { background: var(--guardia); }
+  [data-tool="MAXIMO KUTXABANK"] .tool-dot { background: var(--maximo); }
+
+  /* FORM FIELDS */
+  .fields-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field-group.full { grid-column: 1 / -1; }
+
+  .field-group label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--text3);
+  }
+
+  .field-group input, .field-group select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    padding: 10px 12px;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+
+  .field-group input:focus, .field-group select:focus { border-color: var(--accent); }
+
+  .field-group input.error { border-color: var(--danger); }
+  .field-group input.ok { border-color: var(--success); }
+
+  select option { background: var(--surface2); }
+
+  /* CONFIRM PANEL */
+  .confirm-panel {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    font-size: 13px;
+  }
+
+  .confirm-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    gap: 16px;
+  }
+
+  .confirm-row:last-child { border-bottom: none; }
+
+  .confirm-key {
+    font-size: 11px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    flex-shrink: 0;
+    padding-top: 1px;
+    min-width: 130px;
+  }
+
+  .confirm-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--text);
+    text-align: right;
+    word-break: break-word;
+  }
+
+  .tool-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .tool-badge[data-tool="GLPI"] { background: #4f8ef720; color: var(--glpi); }
+  .tool-badge[data-tool="REMEDY"] { background: #f75f9e20; color: var(--remedy); }
+  .tool-badge[data-tool="GUARDIA HW"] { background: #4caf7d20; color: var(--guardia); }
+  .tool-badge[data-tool="MAXIMO KUTXABANK"] { background: #f7b94f20; color: var(--maximo); }
+
+  /* BUTTONS */
+  .btn {
+    padding: 11px 22px;
+    border-radius: var(--radius-sm);
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+  }
+
+  .btn-primary:hover { background: #3a7de8; }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .btn-secondary {
+    background: var(--surface2);
+    color: var(--text2);
+    border: 1px solid var(--border);
+  }
+
+  .btn-secondary:hover { border-color: var(--border2); color: var(--text); }
+
+  .btn-success {
+    background: var(--success);
+    color: white;
+  }
+
+  .btn-success:hover { background: #3d9e6a; }
+  .btn-success:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .btn-ms {
+    background: #2f7cd4;
+    color: white;
+    width: 100%;
+    justify-content: center;
+    font-size: 15px;
+    padding: 14px;
+    border-radius: 8px;
+  }
+
+  .btn-ms:hover { background: #2569b8; }
+
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 20px;
+  }
+
+  /* STATUS */
+  .status-bar {
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .status-bar.visible { display: flex; }
+  .status-bar.success { background: #4caf7d18; border: 1px solid #4caf7d40; color: var(--success); }
+  .status-bar.error { background: #f75f5f18; border: 1px solid #f75f5f40; color: var(--danger); }
+  .status-bar.info { background: #4f8ef718; border: 1px solid #4f8ef740; color: var(--accent2); }
+  .status-bar.loading { background: #f7b94f18; border: 1px solid #f7b94f40; color: var(--warning); }
+
+  /* USER INFO */
+  .user-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--text2);
+  }
+
+  .user-avatar {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: white;
+  }
+
+  .btn-logout {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text3);
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+
+  .btn-logout:hover { border-color: var(--danger); color: var(--danger); }
+
+  /* TOAST */
+  #toast {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    padding: 14px 20px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-weight: 500;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    z-index: 1000;
+    animation: slideUp 0.3s ease;
+    max-width: 380px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+
+  #toast.visible { display: flex; }
+  #toast.success { background: #1a3a2a; border: 1px solid var(--success); color: var(--success); }
+  #toast.error { background: #3a1a1a; border: 1px solid var(--danger); color: var(--danger); }
+  #toast.info { background: #1a2a3a; border: 1px solid var(--accent); color: var(--accent2); }
+
+  @keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  /* SPINNER */
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* MISC */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 4px 0;
+  }
+
+  .hint {
+    font-size: 12px;
+    color: var(--text3);
+    margin-top: 6px;
+  }
+
+  .extracted-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    background: #4caf7d18;
+    color: var(--success);
+    border: 1px solid #4caf7d40;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+
+  @media (max-width: 600px) {
+    .tool-selector { grid-template-columns: 1fr 1fr; }
+    .fields-grid { grid-template-columns: 1fr; }
+    .field-group.full { grid-column: 1; }
+    header { padding: 14px 16px; }
+    #app-section { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">📊</div>
+    <div>
+      <div class="logo-text">Métricas HW 2026</div>
+      <div class="logo-sub">SISTEMA DE REGISTRO</div>
+    </div>
+  </div>
+  <div id="header-user" style="display:none" class="user-info">
+    <div class="user-avatar" id="user-avatar">J</div>
+    <span id="user-name-display"></span>
+    <button class="btn-logout" onclick="logout()">Salir</button>
+  </div>
+</header>
+
+<!-- AUTH -->
+<div id="auth-section">
+  <div class="auth-card">
+    <div style="font-size:48px;margin-bottom:16px">🔐</div>
+    <h2>Acceder con Microsoft</h2>
+    <p>Inicia sesión con tu cuenta personal de Microsoft para acceder a tus ficheros de OneDrive.</p>
+    <button class="btn btn-ms" onclick="login()">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="1" y="1" width="8.5" height="8.5" fill="#f25022"/><rect x="10.5" y="1" width="8.5" height="8.5" fill="#7fba00"/><rect x="1" y="10.5" width="8.5" height="8.5" fill="#00a4ef"/><rect x="10.5" y="10.5" width="8.5" height="8.5" fill="#ffb900"/></svg>
+      Iniciar sesión con Microsoft
+    </button>
+    <div id="auth-status" class="status-bar info" style="margin-top:16px;display:none"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app-section">
+
+  <!-- STEPS -->
+  <div class="steps">
+    <div class="step active" id="step-1">
+      <div class="step-num">1</div>
+      <div class="step-label">Email</div>
+      <div style="flex:1;height:1px;background:var(--border);margin:0 8px"></div>
+    </div>
+    <div class="step" id="step-2">
+      <div class="step-num">2</div>
+      <div class="step-label">Revisar</div>
+      <div style="flex:1;height:1px;background:var(--border);margin:0 8px"></div>
+    </div>
+    <div class="step" id="step-3">
+      <div class="step-num">3</div>
+      <div class="step-label">Confirmar</div>
+    </div>
+  </div>
+
+  <!-- PASO 1: PEGAR EMAIL -->
+  <div id="panel-1" class="card">
+    <div class="card-title">📧 Pegar email de cierre</div>
+    <textarea id="email-input" rows="10" placeholder="Pega aquí el email completo (Ctrl+A en el mail, luego Ctrl+V aquí)..."></textarea>
+    <p class="hint">La app extraerá automáticamente los datos de la tabla del email.</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="extractData()">Extraer datos →</button>
+    </div>
+  </div>
+
+  <!-- PASO 2: REVISAR Y EDITAR -->
+  <div id="panel-2" class="card" style="display:none">
+    <div class="card-title">
+      ✏️ Revisar y editar datos
+      <span class="extracted-badge">✓ Extraído automáticamente</span>
+    </div>
+
+    <div class="fields-grid">
+      <div class="field-group">
+        <label>Nº Ticket</label>
+        <input type="text" id="f-ticket" placeholder="CH10100436">
+      </div>
+      <div class="field-group">
+        <label>Num Caso (proveedor)</label>
+        <input type="text" id="f-numcaso" placeholder="MAVERSA">
+      </div>
+      <div class="field-group">
+        <label>Fecha Inicio</label>
+        <input type="text" id="f-finicio" placeholder="2026-05-28 08:41">
+      </div>
+      <div class="field-group">
+        <label>Fecha Fin</label>
+        <input type="text" id="f-ffin" placeholder="2026-05-28 08:41">
+      </div>
+      <div class="field-group">
+        <label>Sede Afectada</label>
+        <input type="text" id="f-sede" placeholder="CERDANYOLA">
+      </div>
+      <div class="field-group full">
+        <label>Descripción / Work Log</label>
+        <input type="text" id="f-desc" placeholder="[BRS] Desenrackado equipos BRS">
+      </div>
+    </div>
+
+    <div style="margin-top:20px">
+      <div class="section-title">Herramienta</div>
+      <div class="tool-selector">
+        <button class="tool-btn" data-tool="GLPI" onclick="selectTool(this)">
+          <div class="tool-dot"></div>GLPI
+        </button>
+        <button class="tool-btn" data-tool="REMEDY" onclick="selectTool(this)">
+          <div class="tool-dot"></div>REMEDY
+        </button>
+        <button class="tool-btn" data-tool="GUARDIA HW" onclick="selectTool(this)">
+          <div class="tool-dot"></div>GUARDIA HW
+        </button>
+        <button class="tool-btn" data-tool="MAXIMO KUTXABANK" onclick="selectTool(this)">
+          <div class="tool-dot"></div>MAXIMO KB
+        </button>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goBack()">← Volver</button>
+      <button class="btn btn-primary" id="btn-review" onclick="showConfirm()" disabled>Revisar →</button>
+    </div>
+  </div>
+
+  <!-- PASO 3: CONFIRMAR -->
+  <div id="panel-3" class="card" style="display:none">
+    <div class="card-title">✅ Confirmar y guardar</div>
+    <div class="confirm-panel" id="confirm-panel"></div>
+    <div id="save-status" class="status-bar"></div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goToStep2()">← Editar</button>
+      <button class="btn btn-success" id="btn-save" onclick="saveToOneDrive()">💾 Guardar en OneDrive</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ─── MSAL CONFIG ────────────────────────────────────────────────────────────
+const CLIENT_ID = '14d82eec-204b-4c2f-b7e8-296a70dab67e'; // Microsoft public client
+const AUTHORITY = 'https://login.microsoftonline.com/consumers';
+const SCOPES = ['Files.ReadWrite', 'User.Read'];
+const REDIRECT_URI = window.location.href.split('#')[0];
+
+const FOLDER_NAME = 'METRICAS HW 2026';
+
+const FILE_MAP = {
+  'GLPI':             '01_Recopilacion_Casos_GLPI_2026.xlsx',
+  'REMEDY':           '02_Recopilacion_Casos_REMEDY_2026.xlsx',
+  'GUARDIA HW':       '03_Recopilacion_Casos_GUARDIA_HW_2026.xlsx',
+  'MAXIMO KUTXABANK': '04_Recopilacion_Casos_MAXIMO_KUTXABANK_2026.xlsx',
+};
+
+const TAB_MAP = {
+  'GLPI':             'Informe GLPI',
+  'REMEDY':           'Informe REMEDY',
+  'GUARDIA HW':       'Informe GUARDIA HW',
+  'MAXIMO KUTXABANK': 'Informe MAXIMO KB',
+};
+
+const MONTHS = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
+                'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+// ─── SEDE NORMALIZATION ──────────────────────────────────────────────────────
+const SEDE_MAP = {
+  'CER': 'CERDANYOLA', 'CERDANYOLA': 'CERDANYOLA', 'CERDAÑOLA': 'CERDANYOLA',
+  'CERDANOLA': 'CERDANYOLA', 'CERDANYOLA': 'CERDANYOLA',
+  'TOR': 'TORREJÓN', 'TORREJON': 'TORREJÓN', 'TOREJÓN': 'TORREJÓN',
+  'TORREJÓN': 'TORREJÓN', 'CT': 'TORREJÓN', 'CENTRO TÉCNICO': 'TORREJÓN',
+  'CENTRO TECNICO': 'TORREJÓN',
+  'YEC': 'YÉCORA', 'YÉC': 'YÉCORA', 'YECORA': 'YÉCORA', 'YÉCORA': 'YÉCORA',
+};
+
+function normalizeSede(raw) {
+  if (!raw) return '';
+  const up = raw.trim().toUpperCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, ''); // strip accents for matching
+  const upAccent = raw.trim().toUpperCase();
+  // Check direct map
+  for (const [key, val] of Object.entries(SEDE_MAP)) {
+    const keyNorm = key.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    if (keyNorm === up || key.toUpperCase() === upAccent) return val;
+  }
+  // Default: uppercase
+  return upAccent;
+}
+
+// ─── DATE NORMALIZATION ──────────────────────────────────────────────────────
+function normalizeDate(raw) {
+  if (!raw) return '';
+  raw = raw.trim().replace(/\n/g, ' ').replace(/\s+/g, ' ').trim();
+  // Already correct
+  let m = raw.match(/^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}).*$/);
+  if (m) return `${m[1]} ${m[2]}`;
+  // yyyy-mm-dd h:mm
+  m = raw.match(/^(\d{4}-\d{2}-\d{2}) (\d{1,2}):(\d{1,2})/);
+  if (m) return `${m[1]} ${m[2].padStart(2,'0')}:${m[3].padStart(2,'0')}`;
+  // dd-mm-yyyy hh:mm
+  m = raw.match(/^(\d{2})-(\d{2})-(\d{4}) (\d{1,2}):(\d{2})$/);
+  if (m) return `${m[3]}-${m[2]}-${m[1]} ${m[4].padStart(2,'0')}:${m[5]}`;
+  // dd/mm/yyyy hh:mm
+  m = raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}) (\d{1,2}):(\d{2})$/);
+  if (m) return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')} ${m[4].padStart(2,'0')}:${m[5]}`;
+  // dd/mm/yyyy
+  m = raw.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (m) return `${m[3]}-${m[2]}-${m[1]} 00:00`;
+  return raw;
+}
+
+// ─── AUTH STATE ──────────────────────────────────────────────────────────────
+let accessToken = null;
+let currentUser = null;
+
+function login() {
+  setAuthStatus('Redirigiendo a Microsoft...', 'info', true);
+  const params = new URLSearchParams({
+    client_id: CLIENT_ID,
+    response_type: 'token',
+    redirect_uri: REDIRECT_URI,
+    scope: SCOPES.join(' '),
+    response_mode: 'fragment',
+    nonce: Math.random().toString(36),
+    prompt: 'select_account',
+  });
+  window.location.href = `${AUTHORITY}/oauth2/v2.0/authorize?${params}`;
+}
+
+function logout() {
+  accessToken = null;
+  currentUser = null;
+  document.getElementById('auth-section').style.display = 'flex';
+  document.getElementById('app-section').classList.remove('visible');
+  document.getElementById('header-user').style.display = 'none';
+  resetApp();
+}
+
+async function handleRedirect() {
+  const hash = window.location.hash.substring(1);
+  const params = new URLSearchParams(hash);
+  const token = params.get('access_token');
+  if (token) {
+    accessToken = token;
+    window.history.replaceState(null, '', window.location.pathname);
+    await loadUser();
+    showApp();
+  }
+}
+
+async function loadUser() {
+  try {
+    const r = await fetch('https://graph.microsoft.com/v1.0/me', {
+      headers: { Authorization: `Bearer ${accessToken}` }
+    });
+    currentUser = await r.json();
+    const name = currentUser.displayName || currentUser.userPrincipalName || 'Usuario';
+    document.getElementById('user-name-display').textContent = name;
+    document.getElementById('user-avatar').textContent = name[0].toUpperCase();
+    document.getElementById('header-user').style.display = 'flex';
+  } catch(e) {}
+}
+
+function showApp() {
+  document.getElementById('auth-section').style.display = 'none';
+  document.getElementById('app-section').classList.add('visible');
+}
+
+function setAuthStatus(msg, type, show) {
+  const el = document.getElementById('auth-status');
+  el.textContent = msg;
+  el.className = `status-bar ${type}`;
+  el.style.display = show ? 'flex' : 'none';
+}
+
+// ─── EXTRACTION ──────────────────────────────────────────────────────────────
+function extractData() {
+  const text = document.getElementById('email-input').value.trim();
+  if (!text) { showToast('Pega el contenido del email primero.', 'error'); return; }
+
+  // Try to find table row with case data
+  // Pattern: looks for lines with date-like patterns or ticket numbers
+  const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+
+  let ticket = '', finicio = '', ffin = '', sede = '', desc = '', numcaso = '';
+
+  // Look for table rows — detect by presence of date patterns
+  const dateRe = /\d{4}-\d{2}-\d{2}|\d{2}[\/\-]\d{2}[\/\-]\d{4}/;
+  const ticketRe = /^(CH|SR|INC|TAS|WO|CRQ|GH)\d+/i;
+
+  // Try to find header row to understand column positions
+  let headerLine = -1;
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i].toLowerCase();
+    if ((l.includes('nº caso') || l.includes('ticket') || l.includes('caso')) &&
+        (l.includes('fecha') || l.includes('inicio'))) {
+      headerLine = i;
+      break;
+    }
+  }
+
+  // Look for data row after header (or just find any line with ticket + dates)
+  for (let i = Math.max(0, headerLine); i < lines.length; i++) {
+    const parts = lines[i].split(/\t|\|/).map(p => p.trim()).filter(Boolean);
+    if (parts.length >= 3) {
+      // Check if first part looks like a ticket
+      if (ticketRe.test(parts[0]) || /^[A-Z]{1,4}\d{5,}/.test(parts[0])) {
+        ticket = parts[0] || '';
+        // Find dates among parts
+        const dateParts = parts.filter(p => dateRe.test(p));
+        if (dateParts.length >= 2) {
+          finicio = normalizeDate(dateParts[0]);
+          ffin = normalizeDate(dateParts[1]);
+        } else if (dateParts.length === 1) {
+          finicio = normalizeDate(dateParts[0]);
+        }
+        // Find sede (non-date, non-ticket, uppercase word)
+        const possibleSede = parts.find(p => !dateRe.test(p) && p !== parts[0] && /^[A-ZÁÉÍÓÚÑÜ]{3,}/.test(p) && !p.includes(':'));
+        if (possibleSede) sede = normalizeSede(possibleSede);
+        // Last parts for desc and numcaso
+        if (parts.length >= 5) {
+          desc = parts[parts.length - 2] || '';
+          numcaso = parts[parts.length - 1] || '';
+        } else if (parts.length === 4) {
+          desc = parts[3] || '';
+        }
+        break;
+      }
+    }
+  }
+
+  // Fallback: try to extract from "Cambio:" / "Descripción:" lines
+  for (const line of lines) {
+    if (/^cambio\s*:/i.test(line)) ticket = ticket || line.replace(/^cambio\s*:\s*/i, '').trim();
+    if (/^descripci[oó]n\s*:/i.test(line)) desc = desc || line.replace(/^descripci[oó]n\s*:\s*/i, '').trim();
+  }
+
+  // Try to detect tool from subject
+  let detectedTool = null;
+  for (const line of lines.slice(0, 5)) {
+    if (/GLPI/i.test(line)) { detectedTool = 'GLPI'; break; }
+    if (/REMEDY/i.test(line)) { detectedTool = 'REMEDY'; break; }
+    if (/GUARDIA/i.test(line)) { detectedTool = 'GUARDIA HW'; break; }
+    if (/MAXIMO|KUTXABANK/i.test(line)) { detectedTool = 'MAXIMO KUTXABANK'; break; }
+  }
+
+  // Populate fields
+  document.getElementById('f-ticket').value = ticket;
+  document.getElementById('f-finicio').value = finicio;
+  document.getElementById('f-ffin').value = ffin;
+  document.getElementById('f-sede').value = normalizeSede(sede) || sede;
+  document.getElementById('f-desc').value = desc;
+  document.getElementById('f-numcaso').value = numcaso;
+
+  if (detectedTool) {
+    const btn = document.querySelector(`.tool-btn[data-tool="${detectedTool}"]`);
+    if (btn) selectTool(btn);
+  }
+
+  // Go to step 2
+  document.getElementById('panel-1').style.display = 'none';
+  document.getElementById('panel-2').style.display = 'block';
+  setStep(2);
+
+  // Validate
+  validateFields();
+
+  if (!ticket && !finicio) {
+    showToast('No se encontró una tabla clara. Revisa y rellena los campos manualmente.', 'info');
+  } else {
+    showToast('Datos extraídos. Revisa y corrige si es necesario.', 'success');
+  }
+}
+
+// ─── TOOL SELECTION ──────────────────────────────────────────────────────────
+let selectedTool = null;
+
+function selectTool(btn) {
+  document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedTool = btn.dataset.tool;
+  validateFields();
+}
+
+function validateFields() {
+  const ticket = document.getElementById('f-ticket').value.trim();
+  const finicio = document.getElementById('f-finicio').value.trim();
+  const dateRe = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/;
+
+  document.getElementById('f-finicio').className = finicio && !dateRe.test(finicio) ? 'error' : (finicio ? 'ok' : '');
+  document.getElementById('f-ffin').className = (() => {
+    const v = document.getElementById('f-ffin').value.trim();
+    return v && !dateRe.test(v) ? 'error' : (v ? 'ok' : '');
+  })();
+
+  const canContinue = ticket && selectedTool;
+  document.getElementById('btn-review').disabled = !canContinue;
+}
+
+document.addEventListener('input', e => {
+  if (['f-ticket','f-finicio','f-ffin','f-sede','f-desc','f-numcaso'].includes(e.target.id)) {
+    // Auto-normalize sede on blur
+    if (e.target.id === 'f-sede') {
+      e.target.value = normalizeSede(e.target.value) || e.target.value.toUpperCase();
+    }
+    // Auto-normalize dates on blur
+    if (e.target.id === 'f-finicio' || e.target.id === 'f-ffin') {
+      validateFields();
+    }
+  }
+});
+
+// ─── CONFIRM ─────────────────────────────────────────────────────────────────
+function showConfirm() {
+  const data = getFormData();
+  const panel = document.getElementById('confirm-panel');
+
+  const toolBadge = `<span class="tool-badge" data-tool="${data.tool}">${data.tool}</span>`;
+
+  panel.innerHTML = `
+    <div class="confirm-row">
+      <span class="confirm-key">Herramienta</span>
+      <span class="confirm-val">${toolBadge}</span>
+    </div>
+    <div class="confirm-row">
+      <span class="confirm-key">Nº Ticket</span>
+      <span class="confirm-val">${data.ticket || '—'}</span>
+    </div>
+    <div class="confirm-row">
+      <span class="confirm-key">Fecha Inicio</span>
+      <span class="confirm-val">${data.finicio || '—'}</span>
+    </div>
+    <div class="confirm-row">
+      <span class="confirm-key">Fecha Fin</span>
+      <span class="confirm-val">${data.ffin || '—'}</span>
+    </div>
+    <div class="confirm-row">
+      <span class="confirm-key">Sede Afectada</span>
+      <span class="confirm-val">${data.sede || '—'}</span>
+    </div>
+    <div class="confirm-row">
+      <span class="confirm-key">Descripción</span>
+      <span class="confirm-val">${data.desc || '—'}</span>
+    </div>
+    <div class="confirm-row">
+      <span class="confirm-key">Num Caso</span>
+      <span class="confirm-val">${data.numcaso || '—'}</span>
+    </div>
+  `;
+
+  document.getElementById('panel-2').style.display = 'none';
+  document.getElementById('panel-3').style.display = 'block';
+  document.getElementById('save-status').className = 'status-bar';
+  document.getElementById('btn-save').disabled = false;
+  setStep(3);
+}
+
+function getFormData() {
+  return {
+    ticket:   document.getElementById('f-ticket').value.trim(),
+    finicio:  normalizeDate(document.getElementById('f-finicio').value.trim()),
+    ffin:     normalizeDate(document.getElementById('f-ffin').value.trim()),
+    sede:     normalizeSede(document.getElementById('f-sede').value.trim()) || document.getElementById('f-sede').value.trim().toUpperCase(),
+    desc:     document.getElementById('f-desc').value.trim(),
+    numcaso:  document.getElementById('f-numcaso').value.trim(),
+    tool:     selectedTool,
+  };
+}
+
+// ─── NAVIGATION ──────────────────────────────────────────────────────────────
+function goBack() {
+  document.getElementById('panel-2').style.display = 'none';
+  document.getElementById('panel-1').style.display = 'block';
+  setStep(1);
+}
+
+function goToStep2() {
+  document.getElementById('panel-3').style.display = 'none';
+  document.getElementById('panel-2').style.display = 'block';
+  setStep(2);
+}
+
+function setStep(n) {
+  for (let i = 1; i <= 3; i++) {
+    const el = document.getElementById(`step-${i}`);
+    el.classList.remove('active', 'done');
+    if (i < n) el.classList.add('done');
+    else if (i === n) el.classList.add('active');
+  }
+}
+
+function resetApp() {
+  document.getElementById('email-input').value = '';
+  document.getElementById('panel-1').style.display = 'block';
+  document.getElementById('panel-2').style.display = 'none';
+  document.getElementById('panel-3').style.display = 'none';
+  document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('selected'));
+  selectedTool = null;
+  setStep(1);
+}
+
+// ─── ONEDRIVE SAVE ───────────────────────────────────────────────────────────
+async function saveToOneDrive() {
+  const data = getFormData();
+  if (!data.ticket) { showToast('El Nº Ticket es obligatorio.', 'error'); return; }
+  if (!data.tool) { showToast('Selecciona una herramienta.', 'error'); return; }
+
+  const btn = document.getElementById('btn-save');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div> Guardando...';
+
+  const statusEl = document.getElementById('save-status');
+  statusEl.className = 'status-bar loading visible';
+  statusEl.innerHTML = '<div class="spinner"></div> Descargando fichero de OneDrive...';
+
+  try {
+    const fileName = FILE_MAP[data.tool];
+    const tabBase = TAB_MAP[data.tool];
+
+    // Determine month from fecha inicio
+    let monthName = MONTHS[new Date().getMonth()]; // default current month
+    if (data.finicio) {
+      const m = data.finicio.match(/^\d{4}-(\d{2})-/);
+      if (m) monthName = MONTHS[parseInt(m[1]) - 1];
+    }
+    const sheetName = `${tabBase} ${monthName}`;
+
+    // 1. Get file from OneDrive
+    statusEl.innerHTML = '<div class="spinner"></div> Buscando fichero en OneDrive...';
+    const searchRes = await fetch(
+      `https://graph.microsoft.com/v1.0/me/drive/root:/${FOLDER_NAME}/${fileName}:/content`,
+      { headers: { Authorization: `Bearer ${accessToken}` } }
+    );
+
+    if (!searchRes.ok) {
+      throw new Error(`No se encontró el fichero "${fileName}" en la carpeta "${FOLDER_NAME}". Comprueba que está en OneDrive.`);
+    }
+
+    statusEl.innerHTML = '<div class="spinner"></div> Procesando Excel...';
+    const arrayBuffer = await searchRes.arrayBuffer();
+    const workbook = XLSX.read(arrayBuffer, { type: 'array' });
+
+    // 2. Find or use the sheet
+    if (!workbook.SheetNames.includes(sheetName)) {
+      throw new Error(`No se encontró la pestaña "${sheetName}" en el fichero.`);
+    }
+
+    const ws = workbook.Sheets[sheetName];
+
+    // Find next empty row (starting from row 3)
+    let nextRow = 3;
+    while (ws[`B${nextRow}`] && ws[`B${nextRow}`].v !== undefined && ws[`B${nextRow}`].v !== '') {
+      nextRow++;
+    }
+
+    // 3. Write the new row
+    const newRow = [data.ticket, data.finicio, data.ffin, data.sede, data.desc, data.numcaso];
+    const cols = ['B','C','D','E','F','G'];
+    cols.forEach((col, i) => {
+      ws[`${col}${nextRow}`] = { t: 's', v: newRow[i] || '' };
+    });
+
+    // Update sheet range
+    const range = XLSX.utils.decode_range(ws['!ref'] || 'B2:G2');
+    range.e.r = Math.max(range.e.r, nextRow - 1);
+    ws['!ref'] = XLSX.utils.encode_range(range);
+
+    // 4. Upload back to OneDrive
+    statusEl.innerHTML = '<div class="spinner"></div> Guardando en OneDrive...';
+    const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+    const blob = new Blob([excelBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+
+    const uploadRes = await fetch(
+      `https://graph.microsoft.com/v1.0/me/drive/root:/${FOLDER_NAME}/${fileName}:/content`,
+      {
+        method: 'PUT',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        },
+        body: blob,
+      }
+    );
+
+    if (!uploadRes.ok) {
+      const err = await uploadRes.json();
+      throw new Error(`Error al subir: ${err.error?.message || uploadRes.status}`);
+    }
+
+    statusEl.className = 'status-bar success visible';
+    statusEl.innerHTML = `✅ Guardado correctamente en <strong>${sheetName}</strong> — fila ${nextRow}`;
+    showToast(`Caso ${data.ticket} guardado en ${data.tool}`, 'success');
+
+    btn.innerHTML = '✓ Guardado';
+    setTimeout(() => {
+      if (confirm('¿Registrar otro caso?')) {
+        resetApp();
+      }
+    }, 1500);
+
+  } catch (err) {
+    statusEl.className = 'status-bar error visible';
+    statusEl.innerHTML = `❌ ${err.message}`;
+    showToast('Error al guardar. Revisa el estado.', 'error');
+    btn.disabled = false;
+    btn.innerHTML = '💾 Guardar en OneDrive';
+  }
+}
+
+// ─── TOAST ───────────────────────────────────────────────────────────────────
+let toastTimer = null;
+function showToast(msg, type = 'info') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `visible ${type}`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = ''; }, 4000);
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+window.addEventListener('load', handleRedirect);
+</script>
+</body>
+</html>
